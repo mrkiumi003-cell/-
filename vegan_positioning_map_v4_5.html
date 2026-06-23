@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>都内ヴィーガン・フレキシタリアン ポジショニングマップ</title>
+<style>
+  :root{
+    --ink:#1f2a24;--paper:#f3f1e9;--panel:#fbfaf5;--line:#cbd2c4;
+    --moss:#3f6b4b;--moss-soft:#6f9a78;--clay:#c2683f;--gold:#caa24a;
+    --shadow:rgba(31,42,36,.12);--vegan:#3f6b4b;--flex:#c2683f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--paper);color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.55}
+  header{padding:22px 26px 16px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#f6f4ec,#f3f1e9)}
+  .eyebrow{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--moss);font-weight:700;margin:0 0 6px}
+  h1{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:25px;font-weight:600;margin:0;letter-spacing:.01em}
+  .sub{margin:6px 0 0;font-size:13px;color:#5c685c;max-width:64ch}
+  .saved{display:inline-block;margin-left:8px;font-size:11px;color:var(--moss-soft);font-weight:700;opacity:0;transition:.3s}
+  .saved.show{opacity:1}
+  .wrap{display:flex;flex-wrap:wrap;gap:18px;padding:18px 26px 40px;align-items:flex-start}
+  .left{flex:1 1 580px;min-width:320px}
+  .right{flex:0 0 320px;min-width:300px}
+
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .tab{border:1px solid var(--line);background:var(--panel);padding:8px 13px;border-radius:999px;
+    cursor:pointer;font-size:12.5px;color:#46524a;transition:.15s;font-weight:600}
+  .tab:hover{border-color:var(--moss-soft)}
+  .tab.active{background:var(--moss);color:#fff;border-color:var(--moss)}
+
+  .maptitle{font-family:"Hiragino Mincho ProN",serif;font-size:18px;margin:0 0 2px}
+  .mapdesc{font-size:12.5px;color:#5c685c;margin:0 0 14px}
+
+  /* グリッド：左にY軸キャプション、中央にプロット */
+  .grid{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto auto;gap:0;
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .yband{grid-column:1;grid-row:2;display:flex;align-items:center;justify-content:center}
+  .yband .txt{writing-mode:vertical-rl;font-size:12px;font-weight:800;
+    color:var(--moss);letter-spacing:.04em;white-space:nowrap}
+  .axis-top{grid-column:2;grid-row:1;text-align:center;font-size:12px;font-weight:700;color:#46524a;padding-bottom:6px}
+  .axis-bot{grid-column:2;grid-row:3;text-align:center;font-size:12px;font-weight:700;color:#46524a;padding-top:6px}
+  .axis-top b,.axis-bot b{color:var(--moss);font-weight:800}
+
+  .midrow{grid-column:2;grid-row:2;display:flex;align-items:stretch;gap:8px}
+  .axis-left,.axis-right{display:flex;align-items:center;font-size:12px;font-weight:700;color:#46524a;flex:0 0 16px;text-align:center}
+  .axis-left .t,.axis-right .t{writing-mode:vertical-rl;white-space:nowrap}
+  .axis-left b,.axis-right b{color:var(--clay);font-weight:800}
+
+  .plot{position:relative;flex:1 1 auto;aspect-ratio:1/1;
+    background:
+      linear-gradient(var(--moss-soft),var(--moss-soft)) 50% 0/2px 100% no-repeat,
+      linear-gradient(var(--moss-soft),var(--moss-soft)) 0 50%/100% 2px no-repeat,
+      var(--panel);
+    border:1px dashed var(--line);border-radius:6px;touch-action:none}
+  .quad{position:absolute;font-size:11px;color:#b8c1ae;font-weight:700;pointer-events:none;letter-spacing:.02em}
+  .q-tl{top:8px;left:10px}.q-tr{top:8px;right:10px;text-align:right}
+  .q-bl{bottom:8px;left:10px}.q-br{bottom:8px;right:10px;text-align:right}
+  /* staging待機帯 */
+  .stageband{position:absolute;left:0;right:0;bottom:0;height:24%;
+    background:repeating-linear-gradient(45deg,rgba(203,210,196,.10),rgba(203,210,196,.10) 8px,rgba(203,210,196,.18) 8px,rgba(203,210,196,.18) 16px);
+    border-top:1px dashed var(--line);pointer-events:none;display:none}
+  .stageband .sl{position:absolute;bottom:4px;font-size:10px;font-weight:800;color:#9aa69b;letter-spacing:.04em}
+  .stageband .sl-l{left:10px}.stageband .sl-r{right:10px}
+  body.staging .stageband{display:block}
+  body.staging .q-bl,body.staging .q-br{display:none}
+
+  .dot{position:absolute;transform:translate(-50%,-50%);cursor:grab;
+    display:flex;flex-direction:column;align-items:center;user-select:none;z-index:2}
+  .dot:active{cursor:grabbing}
+  .pin{width:23px;height:23px;border-radius:50%;border:2px solid #fff;
+    box-shadow:0 1px 5px var(--shadow);transition:transform .1s;
+    display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+  .dot:hover .pin{transform:scale(1.18);z-index:9}
+  .dot.vegan .pin{background:var(--vegan)}
+  .dot.flex .pin{background:var(--flex)}
+  .dot .lab{font-size:9.5px;margin-top:2px;background:rgba(251,250,245,.92);
+    padding:0 3px;border-radius:3px;white-space:nowrap;color:#39433b;font-weight:600;
+    box-shadow:0 0 0 1px rgba(203,210,196,.6)}
+  .dot.sel .pin{transform:scale(1.35);box-shadow:0 0 0 3px var(--gold)}
+  .dot.sel{z-index:10}.dot.sel .lab{background:var(--gold);color:#3a2e08}
+  .dot.dim{opacity:.3}
+  body.hideLabels .dot:not(.sel):not(:hover) .lab{display:none}
+
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin:12px 2px 0;font-size:12px;color:#56625a;align-items:center}
+  .legend span.lg{display:inline-flex;align-items:center;gap:6px}
+  .swatch{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .legend .num{width:16px;height:16px;border-radius:50%;background:#9aa69b;color:#fff;font-size:9px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+
+  .controls{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:7px 12px;font-size:12px;cursor:pointer;color:#46524a;font-weight:600}
+  .btn:hover{border-color:var(--moss-soft)}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;position:sticky;top:16px;min-height:300px}
+  .card .hint{color:#8a958b;font-size:13px}
+  .card .num-big{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--moss);color:#fff;font-size:11px;font-weight:700;align-items:center;justify-content:center;margin-right:8px;vertical-align:middle}
+  .card.fleader .num-big{background:var(--clay)}
+  .card h3{margin:0 0 4px;font-family:"Hiragino Mincho ProN",serif;font-size:19px;display:inline}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;margin:6px 6px 2px 0}
+  .b-vegan{background:#e4ede5;color:var(--moss)}
+  .b-flex{background:#f3e2d6;color:var(--clay)}
+  .b-chain{background:#eee7cf;color:#8a6e1f}
+  .b-new{background:#dce9f0;color:#2f6884}
+  .meta{margin:12px 0 0;font-size:13px;width:100%;border-collapse:collapse}
+  .meta td{padding:5px 0;border-bottom:1px solid #e7e4d8;vertical-align:top}
+  .meta td:first-child{color:#7a857c;width:84px;font-size:12px}
+  .stars{color:var(--gold);letter-spacing:1px}
+  .quote{margin-top:11px;font-size:12px;color:#5a665c;font-style:italic;border-left:3px solid var(--line);padding:4px 0 4px 10px}
+  .win{margin-top:11px;font-size:12.5px;background:#eef3ea;border-left:3px solid var(--moss-soft);padding:8px 10px;border-radius:0 6px 6px 0;color:#3c4940}
+  .links{margin-top:13px;display:flex;gap:8px;flex-wrap:wrap}
+  .lk{font-size:12px;font-weight:700;text-decoration:none;padding:7px 12px;border-radius:7px;border:1px solid var(--line);color:#41513f;background:#fff}
+  .lk:hover{border-color:var(--moss-soft)}
+  .lk.map{background:var(--moss);color:#fff;border-color:var(--moss)}
+  footer{padding:0 26px 30px;font-size:11px;color:#8a958b;max-width:88ch}
+  @media(max-width:680px){.right{flex:1 1 100%}.card{position:static}}
+
+  /* ===== ビュー切替 ===== */
+  .viewswitch{display:flex;gap:8px;padding:14px 26px 0}
+  .vbtn{border:1px solid var(--line);background:var(--panel);padding:9px 18px;border-radius:999px;
+    cursor:pointer;font-size:13px;color:#46524a;font-weight:700;transition:.15s}
+  .vbtn:hover{border-color:var(--moss-soft)}
+  .vbtn.active{background:var(--moss);color:#fff;border-color:var(--moss)}
+  .view{display:none}
+  .view.active{display:block}
+
+  /* ===== 一覧ビュー ===== */
+  .listwrap{padding:18px 26px 40px}
+  .list-controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+  .list-controls .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{border:0;background:var(--panel);padding:8px 14px;font-size:12.5px;font-weight:700;color:#46524a;cursor:pointer}
+  .seg button.on{background:var(--moss);color:#fff}
+  .filterpill{border:1px solid var(--line);background:var(--panel);padding:7px 13px;border-radius:999px;font-size:12px;font-weight:600;color:#46524a;cursor:pointer}
+  .filterpill.on{background:var(--clay);color:#fff;border-color:var(--clay)}
+
+  /* テーブル */
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  table.list{border-collapse:collapse;width:100%;font-size:12.5px;min-width:920px}
+  table.list th,table.list td{padding:10px 12px;text-align:left;border-bottom:1px solid #e7e4d8;vertical-align:top}
+  table.list thead th{background:#eef0e7;font-size:11.5px;color:#46524a;font-weight:800;position:sticky;top:0;white-space:nowrap}
+  table.list tbody tr:hover{background:#f4f6ef;cursor:pointer}
+  table.list tbody tr.vrow td:first-child{border-left:3px solid var(--vegan)}
+  table.list tbody tr.frow td:first-child{border-left:3px solid var(--flex)}
+  .nbadge{display:inline-flex;width:20px;height:20px;border-radius:50%;color:#fff;font-size:10.5px;font-weight:700;align-items:center;justify-content:center}
+  .nbadge.v{background:var(--vegan)}.nbadge.f{background:var(--clay)}
+  .rname{font-weight:700;font-family:"Hiragino Mincho ProN",serif;font-size:13.5px;white-space:nowrap}
+  .tstars{color:var(--gold)}
+  .tagnew{display:inline-block;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:999px;background:#dce9f0;color:#2f6884;margin-left:4px;vertical-align:middle}
+  .tlink{color:var(--moss);font-weight:700;text-decoration:none;white-space:nowrap}
+  .tlink:hover{text-decoration:underline}
+
+  /* カードグリッド */
+  .cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+  .lcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;border-top:4px solid var(--vegan)}
+  .lcard.f{border-top-color:var(--flex)}
+  .lcard .top{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+  .lcard h4{margin:0;font-family:"Hiragino Mincho ProN",serif;font-size:16px}
+  .lcard .cat{font-size:12px;color:#7a857c;margin:2px 0 8px}
+  .lcard .row{font-size:12px;color:#48544b;margin:3px 0;display:flex;gap:6px}
+  .lcard .row b{color:#7a857c;font-weight:700;flex:0 0 52px}
+  .lcard .lwin{margin-top:9px;font-size:11.5px;background:#eef3ea;border-left:3px solid var(--moss-soft);padding:6px 9px;border-radius:0 5px 5px 0;color:#3c4940}
+  .lcard .llinks{margin-top:10px;display:flex;gap:7px}
+  .lcard .llinks a{font-size:11.5px;font-weight:700;text-decoration:none;padding:5px 10px;border-radius:6px;border:1px solid var(--line);color:#41513f;background:#fff}
+  .lcard .llinks a.m{background:var(--moss);color:#fff;border-color:var(--moss)}
+</style>
+</head>
+<body class="hideLabels">
+<header>
+  <p class="eyebrow">Tokyo Market Research</p>
+  <h1>都内ヴィーガン・フレキシタリアン ポジショニングマップ<span class="saved" id="saved">✓ 配置を保存しました</span></h1>
+  <p class="sub">ビーガン専門10店(1〜10・緑)とフレキシタリアン/健康志向10店(11〜20・オレンジ)を4軸でマッピング。縦軸＝緑文字、横軸＝オレンジ文字で常に明示しています。点はドラッグで動かせ、位置は自動保存。点クリックで詳細表示、何もない所をクリックで全体表示に戻ります。④内装×接客は実地評価用で、下端の待機番号を訪問後に配置してください。</p>
+</header>
+
+<div class="viewswitch">
+  <button class="vbtn active" id="vbMap">ポジショニングマップ</button>
+  <button class="vbtn" id="vbList">20店舗 一覧</button>
+</div>
+
+<div class="view active" id="viewMap">
+<div class="wrap">
+  <div class="left">
+    <div class="tabs" id="tabs"></div>
+    <h2 class="maptitle" id="mTitle"></h2>
+    <p class="mapdesc" id="mDesc"></p>
+
+    <div class="grid">
+      <div class="axis-top"><span id="yTop"></span></div>
+      <div class="yband"><span class="txt" id="yCap"></span></div>
+      <div class="midrow">
+        <div class="axis-left"><span class="t" id="xLeft"></span></div>
+        <div class="plot" id="plot">
+          <div class="stageband"><span class="sl sl-l">待機：ビーガン 1〜10</span><span class="sl sl-r">待機：フレキシ 11〜20</span></div>
+          <div class="quad q-tl" id="qTL"></div>
+          <div class="quad q-tr" id="qTR"></div>
+          <div class="quad q-bl" id="qBL"></div>
+          <div class="quad q-br" id="qBR"></div>
+        </div>
+        <div class="axis-right"><span class="t" id="xRight"></span></div>
+      </div>
+      <div class="axis-bot"><span id="yBot"></span></div>
+    </div>
+    <div style="text-align:center;font-size:11px;font-weight:800;color:var(--clay);margin-top:6px" id="xCap"></div>
+
+    <div class="legend">
+      <span class="lg"><i class="swatch" style="background:var(--vegan)"></i>ヴィーガン専門(1〜10)</span>
+      <span class="lg"><i class="swatch" style="background:var(--flex)"></i>フレキシ/健康志向(11〜20)</span>
+      <span class="lg"><i class="num">3</i>店舗番号</span>
+    </div>
+    <div class="controls">
+      <button class="btn" id="labelBtn">店名ラベルを常時表示</button>
+      <button class="btn" id="resetBtn">このマップを初期配置に戻す</button>
+      <button class="btn" id="resetAllBtn">全マップを初期化</button>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card" id="card">
+      <p class="hint">点をクリックすると、ここに店舗カテゴリー・チェーン区分・客単価・席規模・評価・口コミ件数・名物・代表的な口コミ・営業時間・強み・地図リンクが表示されます。</p>
+    </div>
+  </div>
+</div>
+</div><!-- /viewMap -->
+
+<div class="view" id="viewList">
+  <div class="listwrap">
+    <div class="list-controls">
+      <div class="seg">
+        <button id="segTable" class="on">表で見る</button>
+        <button id="segCard">カードで見る</button>
+      </div>
+      <span class="filterpill on" data-f="all">すべて(20)</span>
+      <span class="filterpill" data-f="vegan">ビーガン専門(1〜10)</span>
+      <span class="filterpill" data-f="flex">フレキシ/健康志向(11〜20)</span>
+    </div>
+    <div id="listTable" class="tablewrap"></div>
+    <div id="listCards" class="cardgrid" style="display:none"></div>
+  </div>
+</div><!-- /viewList -->
+
+<footer>
+  ※ 評価・口コミ件数・住所はGoogleマップ等の公開データに基づく調査時点の参考値です。客単価・席規模・一部口コミは各種グルメサイトからの目安。座標は調査メモに基づく初期配置のたたき台で、議論しながら自由に動かす前提です。
+</footer>
+
+<script>
+/* ===== 店舗データ：1-10ビーガン / 11-20フレキシ ===== */
+const shops = [
+  {id:"ts",n:1,type:"vegan",name:"T's たんたん",cat:"ヴィーガン担々麺",chain:"小規模チェーン(東京駅・上野ほか)",area:"東京駅 グランスタ",addr:"千代田区丸の内1-9-1 JR東京駅構内",budget:"昼 ¥1,000〜1,500",seats:"〜35席(駅ナカ小型)",rating:4.6,reviews:2842,price:"¥",hours:"10:00–21:30",fav:"ゴールデン担々麺／餃子",quote:"「ヴィーガンとは思えない濃厚スープ。今まで食べた中で最高のヴィーガンラーメン」",win:"単一看板商品(担々麺)で集客・回転・インバウンドNo.1。物販(カップ麺)も展開",map:"https://maps.google.com/?cid=9135049959594238619",web:"http://ts-restaurant.jp/tantan/"},
+  {id:"ainsoph",n:2,type:"vegan",name:"AIN SOPH",cat:"ヴィーガンカフェ/洋食",chain:"小規模チェーン(新宿・銀座・池袋ほか4店)",area:"新宿三丁目",addr:"新宿区新宿3-8-9 新宿Qビル B1-2F",budget:"昼 ¥1,000〜2,000／夜 ¥4,000〜5,000",seats:"2フロア・中規模",rating:4.3,reviews:1262,price:"¥¥¥",hours:"11:30–15:00/18:00–21:00",fav:"天上のヴィーガンパンケーキ／ハヤシライス",quote:"「ヴィーガンであることを忘れる満足感。客層も多国籍で平日ランチも満席」",win:"テーマ別4店舗。ブランド力と多店舗展開の先駆。パンケーキが看板",map:"https://maps.google.com/?cid=13815118480097467517",web:"https://www.ain-soph.jp/"},
+  {id:"brownrice",n:3,type:"vegan",name:"Brown Rice",cat:"和食/オーガニック",chain:"単独店(ニールズヤード系)",area:"表参道",addr:"渋谷区神宮前5-1-8",budget:"昼 ¥1,500〜2,500",seats:"小〜中規模(席間やや密)",rating:4.5,reviews:808,price:"¥¥¥",hours:"11:30–18:00",fav:"玄米菜食の定食／甘酒・抹茶",quote:"「都心の路地裏なのに自然に包まれる。和の伝統食を発見できる特別な場所」",win:"和の世界観と内装。体験価値で高評価。海外客の支持も厚い",map:"https://maps.google.com/?cid=5110440726339811778",web:"https://brownrice.jp/"},
+  {id:"falafel",n:4,type:"vegan",name:"Falafel Brothers",cat:"中東/ファラフェル",chain:"小規模チェーン(六本木・渋谷ほか)",area:"六本木",addr:"港区六本木5-1-11",budget:"¥1,200〜1,800",seats:"小規模＋バーカウンター",rating:4.4,reviews:909,price:"¥¥",hours:"8:30–21:30",fav:"ファラフェルサンド／ボウル",quote:"「東京で本格的なファラフェルが食べられる貴重な店。サラダボウルも新鮮」",win:"朝〜夜の長時間営業。テイクアウト需要も取り込む。ブランチ利用も多い",map:"https://maps.google.com/?cid=17416259340359263146",web:"http://falafelbrothers.jp/"},
+  {id:"marsh",n:5,type:"vegan",name:"the vegan marshmallooow",cat:"ヴィーガン洋菓子",chain:"単独店(+全国物販)",area:"銀座(三越)",addr:"中央区銀座4-6-16 銀座三越 地下2F",budget:"¥1,300〜(1品)",seats:"イートイン不可・物販主体",rating:4.8,reviews:146,price:"¥¥",hours:"10:00–20:00",fav:"いちごショート／生チョコ／マカロン",quote:"「卵白なしとは思えないふわふわのケーキ。東京で必ず行くべきスイーツ店」",win:"評価最高★4.8。スイーツ特化で質と満足度トップ。ギフト需要も強い",map:"https://maps.google.com/?cid=5174064380928631304",web:"https://instagram.com/theveganmarshmallooow"},
+  {id:"nuts",n:6,type:"vegan",name:"THE NUTS EXCHANGE",cat:"ヴィーガンカフェ",chain:"単独店",area:"富ヶ谷",addr:"渋谷区富ヶ谷1-51-1",budget:"¥800〜1,500",seats:"小規模＋テラス",rating:4.5,reviews:233,price:"¥¥",hours:"9:00–17:30",fav:"プラントベース・エッグマフィン／マカダミアラテ",quote:"「代替卵のクオリティに驚いた。旅の朝食にぴったりで2回来た」",win:"代替卵など独自商品力。ニッチ特化。朝食需要と犬連れ可で差別化",map:"https://maps.google.com/?cid=3601053121654680808",web:"https://www.instagram.com/the_nuts_exchange/"},
+  {id:"twofoods",n:7,type:"vegan",name:"2 foods",cat:"フードテック/プラントベース",chain:"中規模チェーン(渋谷・銀座・八重洲ほか)",area:"渋谷LOFT",addr:"渋谷区宇田川町21-1 渋谷ロフト2F",budget:"¥1,200〜2,000",seats:"中規模(商業施設内)",rating:4.1,reviews:266,price:"¥¥",hours:"店舗による",fav:"プラントベース卵のオムライス／バターチキン風／ドーナツ",quote:"「普段ヴィーガンを選ばないけどナゲットもバーガーも本当に美味しい」",win:"約50種メニュー・ジャンク訴求・物販/D2C連携の話題性。企業ブランド力",map:"https://maps.google.com/?cid=2162193256133463390",web:"https://2foods.jp/"},
+  {id:"nataraj",n:8,type:"vegan",name:"Nataraj",cat:"菜食インド料理",chain:"小規模チェーン(原宿・荻窪・銀座)",area:"原宿",addr:"渋谷区神宮前6-28-6 キュープラザ原宿8F",budget:"昼ビュッフェ ¥1,600前後",seats:"中〜大規模",rating:4.3,reviews:336,price:"¥¥",hours:"ランチ〜ディナー",fav:"菜食カレー20種超／ナン／ターリー",quote:"「日本で純粋なベジ・ヴィーガンを選べる貴重なインド料理店。ナンが絶品」",win:"1989年創業の老舗。カレー20種超とビュッフェ。ファミリー・宴会対応",map:"https://maps.google.com/?cid=5565328106135769731",web:"http://www.nataraj.co.jp/"},
+  {id:"sow",n:9,type:"vegan",name:"Premium SOW",cat:"ヴィーガン/GFスイーツ",chain:"単独店",area:"代官山",addr:"渋谷区代官山町12-16 シンフォニー代官山103",budget:"¥600〜1,500",seats:"イートイン少・テイクアウト主体",rating:4.3,reviews:77,price:"¥¥",hours:"11:00–18:00(木月休)",fav:"モンブラン／抹茶ティラミス／ジェラート",quote:"「ヴィーガン×グルテンフリーで最高のデザート。6つ星をあげたい」",win:"グルテンフリー対応・ジェラート。専門特化で熱量の高いファンを獲得",map:"https://maps.google.com/?cid=14357118653077147663",web:"http://premium-sow.com/"},
+  {id:"universal",n:10,type:"vegan",name:"UNIVERSAL BAKES",cat:"ヴィーガンベーカリー",chain:"単独店",area:"下北沢/代田",addr:"世田谷区代田5-9-15",budget:"¥500〜1,200",seats:"小規模＋テラス",rating:4.4,reviews:286,price:"¥¥",hours:"8:30–18:00(月火休)",fav:"シナモンロール／GFパン／季節のスープ",quote:"「静かな住宅街の隠れ家。雲のようなパイ生地と全部ヴィーガンとは思えない味」",win:"GFパン。住宅地×地域リピーターで根強い人気。100%植物性ベーカリーの草分け",map:"https://maps.google.com/?cid=250979473534315474",web:"https://universalbakes.jp/"},
+  {id:"farmer",n:11,type:"flex",name:"Mr. FARMER",cat:"サラダ/カフェ飯",chain:"中規模チェーン(表参道・新宿・駒沢ほか)",area:"表参道",addr:"渋谷区神宮前4-5-12 セピア原宿1F",budget:"¥1,500〜2,500",seats:"中〜大規模",rating:4.1,reviews:963,price:"¥¥",hours:"9:00–21:00",fav:"ブッダボウル／本日のスープ",quote:"「ヴィーガンでなくても大満足。混雑が需要の高さを物語る」",win:"メニュー量と万人向け。雑食客も取り込む間口の広さ。健康訴求が明確",map:"https://maps.google.com/?cid=11636765938312316783",web:"https://mr-farmer.jp/ja/"},
+  {id:"green",n:12,type:"flex",name:"GREEN BROTHERS",cat:"カスタムサラダ",chain:"中規模チェーン(恵比寿・大手町ほか都心多数)",area:"恵比寿",addr:"渋谷区恵比寿西1-9-7 グランベル恵比寿西1F",budget:"¥1,200〜1,800",seats:"中規模＋テイクアウト",rating:4.7,reviews:3000,price:"¥¥",hours:"10:00–22:00",fav:"カスタムスープサラダ／ミネストローネボウル",quote:"「ミネストローネのスープボウルが大好物。音楽も雰囲気も最高でリピート確定」",win:"口コミ件数・評価ともトップ級。日常使い×リピート。LINEリワードで再来店促進",map:"https://maps.google.com/?cid=6943500996467215172",web:"https://g-brothers.jp/"},
+  {id:"watf",n:13,type:"flex",name:"WE ARE THE FARM",cat:"自社農園野菜＋肉魚",chain:"小規模チェーン(恵比寿・六本木ほか)",area:"恵比寿",addr:"渋谷区恵比寿西2-8-10 1F",budget:"夜 ¥5,000〜6,500(飲放付)",seats:"中規模・ディナー向き",rating:4.0,reviews:1080,price:"¥¥",hours:"昼+夜(〜22:30)",fav:"自社農園の野菜盛り合わせ／野菜のクラフトビール",quote:"「自社生産の野菜で鮮度抜群。野菜由来のビールも面白い体験だった」",win:"自社農園野菜。ディナー・宴会需要に強い。肉魚もあり雑食グループに最適",map:"https://maps.google.com/?cid=11327387654538875891",web:"https://wearethefarm-ebisu.com/"},
+  {id:"cityshop",n:14,type:"flex",name:"CITYSHOP",cat:"デリ/サラダ/麺",chain:"小規模チェーン(渋谷・丸の内ほか)",area:"渋谷CAST",addr:"渋谷区渋谷1-23-21 渋谷キャストGF",budget:"¥1,200〜1,800",seats:"中規模＋テラス",rating:4.0,reviews:335,price:"¥¥",hours:"9:00–21:00",fav:"カスタムサラダ／自家製麺ボウル/デリプレート",quote:"「自分でサラダや麺を組み立てられる。渋谷で健康的に食べられる良い選択肢」",win:"カスタム性と商業施設立地。気軽な日常使い。フレイバーワークス運営の安定感",map:"https://maps.google.com/?cid=14915548080828562063",web:"https://www.flavorworks.co.jp/cityshop"},
+  {id:"leau",n:15,type:"flex",name:"L'eau",cat:"野菜フレンチ(高級)",chain:"単独店",area:"南青山",addr:"港区南青山2-14-14 南青山Kfkビル B1F",budget:"夜 ¥20,000〜30,000(コース)",seats:"小規模・予約制",rating:4.5,reviews:181,price:"¥¥¥¥",hours:"昼+夜(水〜日)",fav:"野菜中心のコース／季節の創作フレンチ",quote:"「ナリサワを思わせる芸術性。野菜が主役のフレンチの最高峰」",win:"野菜ファインダイニング。記念日・特別な日需要を独占。客単価も突出",map:"https://maps.google.com/?cid=10710273349738209698",web:"http://leau.tokyo/"},
+  {id:"crisp",n:16,type:"flex",isNew:true,name:"CRISP SALAD WORKS",cat:"チョップドサラダ",chain:"大型チェーン(都内・大阪47店超)",area:"丸の内ほか",addr:"千代田区丸の内2-4-1 丸ビル B1F",budget:"¥1,300〜1,800",seats:"小規模＋テイクアウト主体",rating:4.1,reviews:23,price:"¥¥",hours:"11:00–21:00",fav:"クラシックチキンコブ／カスタムサラダ",quote:"「都内47店超のサラダチェーン。アプリ注文でクーポン、細かく刻んで食べやすい」",win:"D2C型アプリ・大型チェーン展開で「駅近×スケール」を制覇。サラダ専門の最大手格",map:"https://maps.google.com/?q=CRISP+SALAD+WORKS+丸ビル",web:"https://crisp.co.jp/"},
+  {id:"withgreen",n:17,type:"flex",isNew:true,name:"WithGreen",cat:"チョップドサラダ",chain:"中規模チェーン(都内・全国30店超)",area:"丸の内/銀座ほか",addr:"千代田区丸の内1-6-4 丸の内オアゾ B1F",budget:"¥1,100〜1,600",seats:"小規模＋テイクアウト",rating:4.4,reviews:14,price:"¥¥",hours:"10:00–21:00",fav:"季節のサラダ／エスニックチキン",quote:"「日本での定番サラダスポット。野菜が新鮮で、アレルギー対応も丁寧」",win:"チキン等を選べるフレキシ型サラダチェーン。CRISPと並ぶ二大勢力で日常使い特化",map:"https://maps.google.com/?cid=5921458196716683371",web:"https://with-green.com/"},
+  {id:"crisscross",n:18,type:"flex",isNew:true,name:"crisscross",cat:"ブランチ/パンケーキ",chain:"小規模(No.4・ivy place系列)",area:"南青山",addr:"港区南青山5-7-28",budget:"¥1,800〜2,800",seats:"中規模＋人気テラス",rating:4.2,reviews:1248,price:"¥¥",hours:"8:00–21:00",fav:"バターミルクパンケーキ／フレンチトースト",quote:"「朝食に最適な隠れ家カフェ。アボカドトーストが忘れられず2日連続で通った」",win:"フレキシ×嗜好(スイーツ/ブランチ)の空白を埋める。終日ブランチと人気テラスで集客",map:"https://maps.google.com/?cid=5447600610360692228",web:"https://www.tysons.jp/crisscross/"},
+  {id:"theburn",n:19,type:"flex",isNew:true,name:"The Burn",cat:"グリル/モダンアメリカン",chain:"単独店(米澤文雄シェフ)",area:"青山",addr:"港区北青山1-2-3 青山ビルヂング B1F",budget:"昼 ¥2,000〜／夜 ¥8,000〜12,000",seats:"中規模・ディナー向き",rating:4.3,reviews:467,price:"¥¥¥",hours:"11:30–14:30/17:30–22:00",fav:"熟成肉ステーキ／ロースト野菜／ヴィーガンコース",quote:"「ベジタリアンも肉好きも満足。熟成肉とヴィーガンコースが両立する稀有な店」",win:"高価格×フルサービス×夜の空白を埋める。ミシュラン経験シェフ。雑食×ヴィーガン両対応",map:"https://maps.google.com/?cid=2696792037227418447",web:"https://theburn.jp/"},
+  {id:"deandeluca",n:20,type:"flex",isNew:true,name:"DEAN & DELUCA",cat:"デリ/カフェ/マーケット",chain:"大型チェーン(全国展開)",area:"八重洲(東京駅)",addr:"千代田区丸の内1-9-1 グランスタ八重洲 B1F",budget:"¥800〜1,800",seats:"イートイン少・グラブ&ゴー主体",rating:3.9,reviews:351,price:"¥¥",hours:"7:00–22:00",fav:"デリサラダ／サンドイッチ／キャロットケーキ",quote:"「電車前のグラブ&ゴーに最適。パン・サラダ・サンドの種類が豊富」",win:"物販・グラブ&ゴーの空白を埋める。早朝7時開店と駅ナカで通勤・旅行需要を取り込む",map:"https://maps.google.com/?cid=12436385682424542687",web:"https://www.deandeluca.co.jp/"}
+];
+
+/* ===== マップ定義（4種）=====
+   yCap/xCap = 軸そのものの名前（常時表示）
+   yTop/yBot = 縦軸の上下端ラベル, xLeft/xRight = 横軸の左右端ラベル
+*/
+const maps=[
+ {key:"price_taste",tab:"①価格 × 嗜好⇔健康",title:"① 価格帯 × 嗜好(スイーツ/ジャンク)⇔健康(サラダ/ヘルス)",
+  desc:"縦＝メニューの方向性(上＝スイーツ/ジャンク等の嗜好寄り、下＝サラダ/ヘルス等の健康寄り)、横＝価格帯。スイーツ専門店は上、サラダ専門店は下、高級フレンチは右に位置する。",
+  yCap:"嗜好(スイーツ/ジャンク)⇔健康(サラダ)",yTop:"嗜好(スイーツ/ジャンク)",yBot:"健康志向(サラダ/ヘルス)",
+  xCap:"価格帯",xLeft:"低価格",xRight:"高価格",
+  qTL:"安うま嗜好系",qTR:"高級スイーツ/ご褒美",qBL:"手頃な健康食",qBR:"高級ヘルシーダイニング",
+  /* 縦=嗜好(高い)↔健康(低い), 横=価格(高いほど右) */
+  pos:{
+   ts:[22,38],          /* 担々麺・低価格・やや嗜好寄り(麺/こってり) */
+   ainsoph:[60,70],     /* パンケーキ/ハヤシ・中高価格・嗜好寄り */
+   brownrice:[58,32],   /* 玄米菜食・中高価格・健康寄り */
+   falafel:[34,42],     /* ファラフェル・中価格・やや健康 */
+   marsh:[40,92],       /* 洋菓子・中価格・嗜好の極 */
+   nuts:[30,66],        /* エッグマフィン/ラテ・低中価格・やや嗜好 */
+   twofoods:[34,80],    /* ジャンク系PB・中価格・嗜好寄り */
+   nataraj:[40,50],     /* カレー・中価格・中間 */
+   sow:[36,88],         /* GFスイーツ・中価格・嗜好の極 */
+   universal:[28,74],   /* 菓子パン/シナモンロール・低中価格・嗜好寄り */
+   farmer:[52,30],      /* サラダ/ボウル・中価格・健康寄り */
+   green:[40,22],       /* カスタムサラダ・中価格・健康の極 */
+   watf:[58,38],        /* 野菜+肉魚・中高価格・中間 */
+   cityshop:[44,28],    /* デリ/サラダ・中価格・健康寄り */
+   leau:[92,55],        /* 野菜フレンチ・最高価格・中間 */
+   crisp:[34,18],       /* チョップドサラダ・中価格・健康の極 */
+   withgreen:[30,20],   /* チョップドサラダ・中価格・健康の極 */
+   crisscross:[50,84],  /* パンケーキ/ブランチ・中価格・嗜好寄り */
+   theburn:[78,52],     /* グリル/ステーキ・高価格・中間 */
+   deandeluca:[42,46]   /* デリ/菓子/サンド・中価格・中間 */
+  }},
+ {key:"chain_quality",tab:"②チェーン規模 × 質",title:"② チェーン規模 × 料理の質(評価)",
+  desc:"単独店ほど高評価になりやすい中、チェーン×高評価は拡大と質を両立した稀有なポジション。",
+  yCap:"料理の質(Google評価)",yTop:"評価高(★4.8)",yBot:"評価低(★3.9)",
+  xCap:"チェーン規模",xLeft:"単独店",xRight:"多店舗チェーン",
+  qTL:"単独・高品質",qTR:"スケール×高品質(理想)",qBL:"単独・伸びしろ",qBR:"量産・標準化",
+  pos:{ts:[60,72],ainsoph:[58,48],brownrice:[14,66],falafel:[52,58],marsh:[10,96],
+   nuts:[14,68],twofoods:[82,30],nataraj:[48,50],sow:[16,50],universal:[16,60],
+   farmer:[80,28],green:[78,90],watf:[48,24],cityshop:[54,24],leau:[18,70],
+   crisp:[92,32],withgreen:[84,50],crisscross:[42,40],theburn:[26,42],deandeluca:[90,18]}},
+ {key:"station_inbound",tab:"③駅近接 × インバウンド集客エリア",title:"③ 駅からの近さ × インバウンド集客エリア",
+  desc:"縦＝駅からの近さ(改札からの徒歩距離)、横＝店が建つ街自体のインバウンド集客力(観光客が多い街か〜地元客中心の街か)。店個別の人気ではなく立地で判断。右上＝駅直結×観光街が最も外客を取り込みやすい。",
+  yCap:"駅からの近さ",yTop:"駅直結・駅ナカ",yBot:"駅から遠い・住宅地",
+  xCap:"街のインバウンド集客力",xLeft:"地元客中心エリア",xRight:"観光客の多いエリア",
+  qTL:"駅近×地元(通勤需要)",qTR:"駅直結×観光(最強)",qBL:"地元の隠れ家",qBR:"観光地の路面店",
+  /* 縦=駅近さ(高いほど駅直結), 横=エリアのインバウンド度(高いほど観光街) ※住所ベースで再確認 */
+  pos:{
+   ts:[95,90],          /* 東京駅構内・国内外ハブの極 */
+   ainsoph:[82,78],     /* 新宿三丁目駅C5直上・繁華街 */
+   brownrice:[58,80],   /* 表参道駅徒歩4分・観光街だが路地裏 */
+   falafel:[44,62],     /* 六本木・観光客いるが駅から距離 */
+   marsh:[80,85],       /* 銀座三越・駅直結×観光の極 */
+   nuts:[28,40],        /* 富ヶ谷・代々木八幡/公園 徒歩5分・住宅寄り */
+   twofoods:[72,72],    /* 渋谷ロフト・駅徒歩+繁華街 */
+   nataraj:[60,82],     /* 原宿・観光街だがビル8階 */
+   sow:[34,55],         /* 代官山・駅から坂上る路地・ローカル */
+   universal:[18,22],   /* 代田・下北沢/世田谷代田 徒歩7分・住宅地 */
+   farmer:[55,80],      /* 表参道・観光街 */
+   green:[44,42],       /* 恵比寿西・駅から歩く地元寄り */
+   watf:[42,42],        /* 恵比寿西・同上 */
+   cityshop:[68,55],    /* 渋谷キャスト・駅近・ビジネス寄り */
+   leau:[50,48],        /* 南青山・地下・観光街だがローカル立地 */
+   crisp:[88,62],       /* 丸ビルB1・駅直結×ビジネス観光 */
+   withgreen:[86,58],   /* 丸の内オアゾB1・駅直結 */
+   crisscross:[42,68],  /* 南青山裏通り・観光街だが駅遠め */
+   theburn:[64,60],     /* 外苑前・青山ビルB1 */
+   deandeluca:[92,75]   /* 東京駅グランスタ八重洲・駅ナカ×観光 */
+  }},
+ {key:"interior_service",tab:"④内装 × 接客(実地評価)",title:"④ 内装 × 接客(現地で評価して配置)",
+  desc:"縦＝接客の質、横＝内装/空間の質。実際に訪問しないと評価できない軸なので、初期は未配置です。下端に待機している番号(左下＝ビーガン1〜10／右下＝フレキシ11〜20)を、訪問後にドラッグして配置してください。配置は自動保存されます。",
+  staging:true,
+  yCap:"接客の質",yTop:"接客 高(ホスピタリティ◎)",yBot:"接客 低(セルフ/簡素)",
+  xCap:"内装・空間の質",xLeft:"内装 シンプル/簡素",xRight:"内装 凝っている/上質",
+  qTL:"接客◎×内装シンプル",qTR:"接客◎×内装◎(最上)",qBL:"セルフ×簡素",qBR:"内装◎×セルフ寄り",
+  /* staging: 下端に番号だけ待機。座標は直後のIIFEで生成 */
+  pos:{}}
+];
+
+/* マップ④(staging)の初期待機座標を生成：左下に1〜10を2段、右下に11〜20を2段 */
+(function(){
+  const m=maps.find(x=>x.staging);if(!m)return;
+  const stg={};
+  shops.forEach(s=>{
+    const i=(s.n<=10)?(s.n-1):(s.n-11);
+    const baseX=(s.n<=10)?7:55;
+    const col=i%5, rowTop=i<5;
+    stg[s.id]=[baseX+col*9.5, rowTop?15:5];
+  });
+  m.pos=stg;
+})();
+
+/* ===== 状態 + localStorage ===== */
+const STORE_KEY="veganMapPositions_v6";
+let curMap=0, selected=null;
+let live=maps.map(m=>JSON.parse(JSON.stringify(m.pos)));
+try{const s=localStorage.getItem(STORE_KEY);if(s){const p=JSON.parse(s);
+  live=live.map((m,i)=>Object.assign({},m,p[i]||{}));}}catch(e){}
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(live));
+  const t=document.getElementById('saved');t.classList.add('show');
+  clearTimeout(window._st);window._st=setTimeout(()=>t.classList.remove('show'),1400);}catch(e){}}
+
+const plot=document.getElementById('plot');
+const tabsEl=document.getElementById('tabs');
+maps.forEach((m,i)=>{const b=document.createElement('button');
+  b.className='tab'+(i===0?' active':'');b.textContent=m.tab;
+  b.onclick=()=>{curMap=i;updateTabs();render();};tabsEl.appendChild(b);});
+function updateTabs(){[...tabsEl.children].forEach((c,i)=>c.classList.toggle('active',i===curMap));}
+
+function render(){
+  const m=maps[curMap];
+  document.body.classList.toggle('staging',!!m.staging);
+  mTitle.textContent=m.title;mDesc.textContent=m.desc;
+  yCap.textContent=m.yCap;
+  xCap.textContent='◀ '+m.xCap+' ▶';
+  yTop.innerHTML='<b>↑</b> '+m.yTop;
+  yBot.innerHTML='<b>↓</b> '+m.yBot;
+  xLeft.textContent=m.xLeft;
+  xRight.textContent=m.xRight;
+  qTL.textContent=m.qTL;qTR.textContent=m.qTR;qBL.textContent=m.qBL;qBR.textContent=m.qBR;
+  plot.querySelectorAll('.dot').forEach(d=>d.remove());
+  shops.forEach(s=>{
+    const p=live[curMap][s.id];if(!p)return;
+    const d=document.createElement('div');
+    d.className='dot '+(s.type==='vegan'?'vegan':'flex')+(selected===s.id?' sel':(selected?' dim':''));
+    d.style.left=p[0]+'%';d.style.top=(100-p[1])+'%';
+    d.innerHTML=`<span class="pin">${s.n}</span><span class="lab">${s.name}</span>`;
+    plot.appendChild(d);enableDrag(d,s.id);
+  });
+}
+function enableDrag(el,id){
+  let dragging=false,moved=false;
+  const down=e=>{dragging=true;moved=false;el.style.zIndex=20;e.preventDefault();};
+  const move=e=>{if(!dragging)return;moved=true;
+    const r=plot.getBoundingClientRect();
+    const cx=e.touches?e.touches[0].clientX:e.clientX;
+    const cy=e.touches?e.touches[0].clientY:e.clientY;
+    let x=Math.max(2,Math.min(98,((cx-r.left)/r.width)*100));
+    let y=Math.max(2,Math.min(98,((cy-r.top)/r.height)*100));
+    el.style.left=x+'%';el.style.top=y+'%';live[curMap][id]=[x,100-y];};
+  const up=()=>{if(!dragging)return;dragging=false;el.style.zIndex='';
+    if(moved){save();}else{selectShop(id);}};
+  el.addEventListener('mousedown',down);
+  el.addEventListener('click',e=>e.stopPropagation());
+  window.addEventListener('mousemove',move);window.addEventListener('mouseup',up);
+  el.addEventListener('touchstart',down,{passive:false});
+  window.addEventListener('touchmove',move,{passive:false});window.addEventListener('touchend',up);
+}
+function selectShop(id){
+  selected=id;const s=shops.find(x=>x.id===id);
+  const stars='★'.repeat(Math.round(s.rating))+'☆'.repeat(5-Math.round(s.rating));
+  const tb=s.type==='vegan'?'<span class="badge b-vegan">ヴィーガン専門</span>':'<span class="badge b-flex">フレキシ/健康志向</span>';
+  const nb=s.isNew?'<span class="badge b-new">新規ベンチマーク</span>':'';
+  const card=document.getElementById('card');
+  card.className='card'+(s.type==='flex'?' fleader':'');
+  card.innerHTML=`
+    <div><span class="num-big">${s.n}</span><h3>${s.name}</h3></div>
+    <div>${tb}<span class="badge b-chain">${s.chain.split('(')[0]}</span>${nb}</div>
+    <table class="meta">
+      <tr><td>カテゴリー</td><td>${s.cat}</td></tr>
+      <tr><td>チェーン</td><td>${s.chain}</td></tr>
+      <tr><td>エリア</td><td>${s.area}</td></tr>
+      <tr><td>住所</td><td>${s.addr}</td></tr>
+      <tr><td>評価</td><td><span class="stars">${stars}</span> ${s.rating} <span style="color:#9aa69b">／口コミ ${s.reviews.toLocaleString()}件</span></td></tr>
+      <tr><td>客単価</td><td>${s.budget}</td></tr>
+      <tr><td>席規模</td><td>${s.seats}</td></tr>
+      <tr><td>営業時間</td><td>${s.hours}</td></tr>
+      <tr><td>名物</td><td>${s.fav}</td></tr>
+    </table>
+    <div class="quote">${s.quote}</div>
+    <div class="win"><strong>勝ちカテゴリー</strong><br>${s.win}</div>
+    <div class="links">
+      <a class="lk map" href="${s.map}" target="_blank" rel="noopener">地図で開く</a>
+      <a class="lk" href="${s.web}" target="_blank" rel="noopener">公式サイト</a>
+    </div>`;
+  render();
+}
+/* プロットの何もない所をクリックしたら選択解除して全体表示に戻す */
+plot.addEventListener('click',e=>{
+  if(e.target===plot || e.target.classList.contains('quad')){
+    if(selected){
+      selected=null;
+      document.getElementById('card').className='card';
+      document.getElementById('card').innerHTML='<p class="hint">点をクリックすると、ここに店舗カテゴリー・チェーン区分・客単価・席規模・評価・口コミ件数・名物・代表的な口コミ・営業時間・強み・地図リンクが表示されます。</p>';
+      render();
+    }
+  }
+});
+
+document.getElementById('labelBtn').onclick=function(){
+  document.body.classList.toggle('hideLabels');
+  this.textContent=document.body.classList.contains('hideLabels')?'店名ラベルを常時表示':'店名ラベルを隠す';
+};
+document.getElementById('resetBtn').onclick=()=>{live[curMap]=JSON.parse(JSON.stringify(maps[curMap].pos));save();render();};
+document.getElementById('resetAllBtn').onclick=()=>{if(confirm('全マップの配置を初期状態に戻します。よろしいですか？')){live=maps.map(m=>JSON.parse(JSON.stringify(m.pos)));save();render();}};
+
+/* ===== 一覧ビュー ===== */
+let listFilter="all", listMode="table";
+function filtered(){return shops.filter(s=>listFilter==="all"||s.type===listFilter);}
+function renderTable(){
+  const rows=filtered().map(s=>{
+    const stars='★'.repeat(Math.round(s.rating))+'☆'.repeat(5-Math.round(s.rating));
+    const cls=s.type==='vegan'?'vrow':'frow';const nb=s.type==='vegan'?'v':'f';
+    const tag=s.isNew?'<span class="tagnew">新規</span>':'';
+    return `<tr class="${cls}" data-id="${s.id}">
+      <td><span class="nbadge ${nb}">${s.n}</span></td>
+      <td><span class="rname">${s.name}</span>${tag}</td>
+      <td>${s.cat}</td><td>${s.chain.split('(')[0]}</td><td>${s.area}</td>
+      <td style="white-space:nowrap"><span class="tstars">${stars}</span> ${s.rating}</td>
+      <td style="text-align:right">${s.reviews.toLocaleString()}</td>
+      <td>${s.price}</td><td style="white-space:nowrap">${s.budget}</td>
+      <td>${s.hours}</td><td>${s.fav}</td>
+      <td><a class="tlink" href="${s.map}" target="_blank" rel="noopener" onclick="event.stopPropagation()">地図</a></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('listTable').innerHTML=`
+    <table class="list"><thead><tr>
+      <th>No</th><th>店舗名</th><th>カテゴリー</th><th>チェーン</th><th>エリア</th>
+      <th>評価</th><th>口コミ</th><th>価格</th><th>客単価</th><th>営業時間</th><th>名物</th><th>地図</th>
+    </tr></thead><tbody>${rows}</tbody></table>`;
+  document.querySelectorAll('#listTable tbody tr').forEach(tr=>{
+    tr.addEventListener('click',()=>{switchView('map');selectShop(tr.dataset.id);});
+  });
+}
+function renderCards(){
+  document.getElementById('listCards').innerHTML=filtered().map(s=>{
+    const stars='★'.repeat(Math.round(s.rating))+'☆'.repeat(5-Math.round(s.rating));
+    const nb=s.type==='vegan'?'v':'f';const tag=s.isNew?'<span class="tagnew">新規</span>':'';
+    return `<div class="lcard ${s.type==='flex'?'f':''}">
+      <div class="top"><span class="nbadge ${nb}">${s.n}</span><h4>${s.name}</h4>${tag}</div>
+      <div class="cat">${s.cat}　|　${s.chain.split('(')[0]}</div>
+      <div class="row"><b>エリア</b><span>${s.area}</span></div>
+      <div class="row"><b>評価</b><span><span class="tstars">${stars}</span> ${s.rating}／口コミ${s.reviews.toLocaleString()}件</span></div>
+      <div class="row"><b>客単価</b><span>${s.budget}</span></div>
+      <div class="row"><b>営業</b><span>${s.hours}</span></div>
+      <div class="row"><b>名物</b><span>${s.fav}</span></div>
+      <div class="lwin">${s.win}</div>
+      <div class="llinks">
+        <a class="m" href="${s.map}" target="_blank" rel="noopener">地図で開く</a>
+        <a href="${s.web}" target="_blank" rel="noopener">公式</a>
+      </div></div>`;
+  }).join('');
+}
+function renderList(){ if(listMode==="table"){renderTable();}else{renderCards();} }
+
+document.querySelectorAll('.filterpill').forEach(p=>{
+  p.addEventListener('click',()=>{
+    document.querySelectorAll('.filterpill').forEach(x=>x.classList.remove('on'));
+    p.classList.add('on');listFilter=p.dataset.f;renderList();
+  });
+});
+document.getElementById('segTable').onclick=function(){
+  listMode="table";this.classList.add('on');document.getElementById('segCard').classList.remove('on');
+  document.getElementById('listTable').style.display='';document.getElementById('listCards').style.display='none';renderList();
+};
+document.getElementById('segCard').onclick=function(){
+  listMode="card";this.classList.add('on');document.getElementById('segTable').classList.remove('on');
+  document.getElementById('listTable').style.display='none';document.getElementById('listCards').style.display='grid';renderList();
+};
+
+/* ===== ビュー切替 ===== */
+function switchView(v){
+  const map=v==='map';
+  document.getElementById('viewMap').classList.toggle('active',map);
+  document.getElementById('viewList').classList.toggle('active',!map);
+  document.getElementById('vbMap').classList.toggle('active',map);
+  document.getElementById('vbList').classList.toggle('active',!map);
+  if(!map)renderList();
+}
+document.getElementById('vbMap').onclick=()=>switchView('map');
+document.getElementById('vbList').onclick=()=>switchView('list');
+
+render();
+renderList();
+</script>
+</body>
+</html>
